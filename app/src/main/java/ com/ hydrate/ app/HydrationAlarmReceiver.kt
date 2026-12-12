@@ -1,130 +1,89 @@
 package com.hydrate.app
 
+import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.Service
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.PixelFormat
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
-import android.os.IBinder
-import android.provider.Settings
-import android.view.Gravity
-import android.view.MotionEvent
-import android.view.WindowManager
-import android.widget.TextView
+import android.speech.tts.TextToSpeech
 import androidx.core.app.NotificationCompat
-import kotlin.math.abs
+import java.util.Calendar
+import java.util.Locale
 
-class ChatHeadOverlayService : Service() {
+class HydrationAlarmReceiver : BroadcastReceiver(), TextToSpeech.OnInitListener {
 
-    private var windowManager: WindowManager? = null
-    private var floatingView: TextView? = null
+    private var tts: TextToSpeech? = null
 
-    override fun onCreate() {
-        super.onCreate()
-        startForegroundNotification()
-
-        if (!Settings.canDrawOverlays(this)) {
-            stopSelf()
-            return
+    override fun onReceive(context: Context, intent: Intent) {
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        if (hour in 7..18) {
+            showHydrationNotification(context)
+            tts = TextToSpeech(context.applicationContext, this)
         }
-
-        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        val density = resources.displayMetrics.density
-        val sizePx = (56 * density).toInt()
-
-        val bubble = TextView(this).apply {
-            text = "💧"
-            textSize = 24f
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#18181B"))
-                setStroke((2 * density).toInt(), Color.WHITE)
-            }
-            elevation = 8 * density
-        }
-
-        val params = WindowManager.LayoutParams(
-            sizePx,
-            sizePx,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else
-                @Suppress("DEPRECATION")
-                WindowManager.LayoutParams.TYPE_PHONE,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = 40
-            y = 300
-        }
-
-        var initialX = 0
-        var initialY = 0
-        var touchX = 0f
-        var touchY = 0f
-
-        bubble.setOnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    initialX = params.x
-                    initialY = params.y
-                    touchX = event.rawX
-                    touchY = event.rawY
-                    true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    params.x = initialX + (event.rawX - touchX).toInt()
-                    params.y = initialY + (event.rawY - touchY).toInt()
-                    windowManager?.updateViewLayout(bubble, params)
-                    true
-                }
-                MotionEvent.ACTION_UP -> {
-                    if (abs(event.rawX - touchX) < 12 && abs(event.rawY - touchY) < 12) {
-                        val openIntent = Intent(this, MainActivity::class.java).apply {
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        startActivity(openIntent)
-                    }
-                    true
-                }
-                else -> false
-            }
-        }
-
-        floatingView = bubble
-        windowManager?.addView(bubble, params)
+        scheduleNextHour(context)
     }
 
-    private fun startForegroundNotification() {
-        val channelId = "chathead_service"
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            tts?.language = Locale.US
+            tts?.speak("Time to hydrate", TextToSpeech.QUEUE_FLUSH, null, "hydrate_tts")
+        }
+    }
+
+    private fun showHydrationNotification(context: Context) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channelId = "daily_hydrate_alerts"
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val channel = NotificationChannel(
                 channelId,
-                "Floating Chat Head",
-                NotificationManager.IMPORTANCE_LOW
+                "Hourly Hydration Alerts",
+                NotificationManager.IMPORTANCE_HIGH
             )
             manager.createNotificationChannel(channel)
         }
-        val notification = NotificationCompat.Builder(this, channelId)
+
+        val openIntent = Intent(context, MainActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(
+            context, 0, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("DailyHydrate")
-            .setContentText("Floating hydration reminder active")
+            .setContentTitle("Time to hydrate")
+            .setContentText("Drink 250 ml of water to stay on track.")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
             .build()
-        startForeground(3001, notification)
+
+        manager.notify(2001, notification)
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        floatingView?.let { windowManager?.removeView(it) }
-        floatingView = null
-    }
+    companion object {
+        fun scheduleNextHour(context: Context) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val intent = Intent(context, HydrationAlarmReceiver::class.java)
+            val pendingIntent = PendingIntent.getBroadcast(
+                context, 100, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
 
-    override fun onBind(intent: Intent?): IBinder? = null
+            val cal = Calendar.getInstance().apply {
+                add(Calendar.HOUR_OF_DAY, 1)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+            }
+
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                cal.timeInMillis,
+                pendingIntent
+            )
+        }
+    }
 }
