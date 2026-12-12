@@ -1,122 +1,130 @@
 package com.hydrate.app
 
-import android.Manifest
-import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
-import android.os.Bundle
+import android.os.IBinder
 import android.provider.Settings
-import android.webkit.JavascriptInterface
-import android.webkit.ValueCallback
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.WindowManager
+import android.widget.TextView
+import androidx.core.app.NotificationCompat
+import kotlin.math.abs
 
-class MainActivity : AppCompatActivity() {
+class ChatHeadOverlayService : Service() {
 
-    private lateinit var webView: WebView
-    private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
+    private var windowManager: WindowManager? = null
+    private var floatingView: TextView? = null
 
-    private val fileChooserLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val uris = WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
-        fileUploadCallback?.onReceiveValue(uris)
-        fileUploadCallback = null
-    }
+    override fun onCreate() {
+        super.onCreate()
+        startForegroundNotification()
 
-    private val notifPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { }
-
-    inner class AndroidBridge {
-        @JavascriptInterface
-        fun exitApp() {
-            runOnUiThread { finish() }
+        if (!Settings.canDrawOverlays(this)) {
+            stopSelf()
+            return
         }
-    }
 
-    @SuppressLint("SetJavaScriptEnabled")
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        val density = resources.displayMetrics.density
+        val sizePx = (56 * density).toInt()
 
-        webView = WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = true
-            webViewClient = WebViewClient()
-            webChromeClient = object : WebChromeClient() {
-                override fun onShowFileChooser(
-                    view: WebView?,
-                    filePathCallback: ValueCallback<Array<Uri>>?,
-                    fileChooserParams: FileChooserParams?
-                ): Boolean {
-                    this@MainActivity.fileUploadCallback?.onReceiveValue(null)
-                    this@MainActivity.fileUploadCallback = filePathCallback
-                    val intent = fileChooserParams?.createIntent() ?: return false
-                    return try {
-                        fileChooserLauncher.launch(intent)
-                        true
-                    } catch (e: Exception) {
-                        this@MainActivity.fileUploadCallback = null
-                        false
-                    }
+        val bubble = TextView(this).apply {
+            text = "💧"
+            textSize = 24f
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#18181B"))
+                setStroke((2 * density).toInt(), Color.WHITE)
+            }
+            elevation = 8 * density
+        }
+
+        val params = WindowManager.LayoutParams(
+            sizePx,
+            sizePx,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            else
+                @Suppress("DEPRECATION")
+                WindowManager.LayoutParams.TYPE_PHONE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = 40
+            y = 300
+        }
+
+        var initialX = 0
+        var initialY = 0
+        var touchX = 0f
+        var touchY = 0f
+
+        bubble.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    initialX = params.x
+                    initialY = params.y
+                    touchX = event.rawX
+                    touchY = event.rawY
+                    true
                 }
+                MotionEvent.ACTION_MOVE -> {
+                    params.x = initialX + (event.rawX - touchX).toInt()
+                    params.y = initialY + (event.rawY - touchY).toInt()
+                    windowManager?.updateViewLayout(bubble, params)
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (abs(event.rawX - touchX) < 12 && abs(event.rawY - touchY) < 12) {
+                        val openIntent = Intent(this, MainActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(openIntent)
+                    }
+                    true
+                }
+                else -> false
             }
-            addJavascriptInterface(AndroidBridge(), "AndroidBridge")
-            loadUrl("file:///android_asset/index.html")
         }
-        setContentView(webView)
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                webView.evaluateJavascript(
-                    "window.handleBackOneStep && window.handleBackOneStep();",
-                    null
-                )
-            }
-        })
-
-        requestNeededPermissions()
-        HydrationAlarmReceiver.scheduleNextHour(this)
-        startChatHeadIfAllowed()
+        floatingView = bubble
+        windowManager?.addView(bubble, params)
     }
 
-    private fun requestNeededPermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(
-                    this, Manifest.permission.POST_NOTIFICATIONS
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
-        val prefs = getSharedPreferences("hydrate_prefs", Context.MODE_PRIVATE)
-        if (!Settings.canDrawOverlays(this) && !prefs.getBoolean("asked_overlay", false)) {
-            prefs.edit().putBoolean("asked_overlay", true).apply()
-            val intent = Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:$packageName")
+    private fun startForegroundNotification() {
+        val channelId = "chathead_service"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val channel = NotificationChannel(
+                channelId,
+                "Floating Chat Head",
+                NotificationManager.IMPORTANCE_LOW
             )
-            startActivity(intent)
+            manager.createNotificationChannel(channel)
         }
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("DailyHydrate")
+            .setContentText("Floating hydration reminder active")
+            .build()
+        startForeground(3001, notification)
     }
 
-    private fun startChatHeadIfAllowed() {
-        if (Settings.canDrawOverlays(this)) {
-            val serviceIntent = Intent(this, ChatHeadOverlayService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                startForegroundService(serviceIntent)
-            } else {
-                startService(serviceIntent)
-            }
-        }
+    override fun onDestroy() {
+        super.onDestroy()
+        floatingView?.let { windowManager?.removeView(it) }
+        floatingView = null
     }
+
+    override fun onBind(intent: Intent?): IBinder? = null
 }
