@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">DailyHydrate</string>
+    <string name="widget_description">Track hourly water intake &amp; log a glass from your home screen</string>
+</resources>
