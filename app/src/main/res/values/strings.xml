@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">DailyHydrate</string>
+    <string name="widget_3d_name">DailyHydrate 3D Glass</string>
+    <string name="widget_bar_name">DailyHydrate 3D Bar</string>
+</resources>
