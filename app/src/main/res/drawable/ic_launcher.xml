@@ -1,0 +1,64 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer 3D Charcoal-Silver Glass Circle -->
+    <path android:pathData="M54,4 a50,50 0 1,0 0,100 a50,50 0 1,0 0,-100 z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="18"
+                android:startY="14"
+                android:endX="90"
+                android:endY="94">
+                <item android:offset="0.0" android:color="#FF4A505C" />
+                <item android:offset="0.45" android:color="#FF282C34" />
+                <item android:offset="1.0" android:color="#FF12151A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Frosted Silver Glass Rim -->
+    <path
+        android:pathData="M54,5.5 a48.5,48.5 0 1,0 0,97 a48.5,48.5 0 1,0 0,-97 z"
+        android:strokeWidth="2.2"
+        android:strokeColor="#66E2E8F0"
+        android:fillColor="#00000000" />
+
+    <!-- Top Glass Specular Shine -->
+    <path
+        android:pathData="M24,30 C33,16 48,11 66,14 C50,15 36,21 26,34 Z"
+        android:fillColor="#38FFFFFF" />
+
+    <!-- Soft Shadow Behind Droplet -->
+    <path
+        android:pathData="M55,25 C55,25 74,48 74,63 C74,73.5 65.5,82 55,82 C44.5,82 36,73.5 36,63 C36,48 55,25 55,25 Z"
+        android:fillColor="#55000000" />
+
+    <!-- Center 3D Silver-White Water Droplet -->
+    <path android:pathData="M54,23 C54,23 73,46 73,61 C73,71.5 64.5,80 54,80 C43.5,80 35,71.5 35,61 C35,46 54,23 54,23 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="40"
+                android:startY="26"
+                android:endX="68"
+                android:endY="78">
+                <item android:offset="0.0" android:color="#FFFFFFFF" />
+                <item android:offset="0.55" android:color="#FFDCE3EC" />
+                <item android:offset="1.0" android:color="#FF94A3B8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Droplet Inner Highlight -->
+    <path
+        android:pathData="M45,53 C43,58 43.5,65 47.5,69.5"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeColor="#B3FFFFFF"
+        android:fillColor="#00000000" />
+</vector>
