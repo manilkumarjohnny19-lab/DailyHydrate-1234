@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- White Rounded Square Background -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,10 H84 Q98,10 98,24 V84 Q98,98 84,98 H24 Q10,98 10,84 V24 Q10,10 24,10 Z" />
+
+    <!-- Left Larger Water Droplet -->
+    <path
+        android:fillColor="#F4F4F5"
+        android:strokeColor="#09090B"
+        android:strokeWidth="4.5"
+        android:strokeLineJoin="round"
+        android:pathData="M40,26 C40,26 24,45 24,56 C24,65 31.2,72 40,72 C48.8,72 56,65 56,56 C56,45 40,26 40,26 Z" />
+
+    <!-- Droplet Inner Highlight -->
+    <path
+        android:strokeColor="#09090B"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M33,57 C33,61.5 36,64.5 40,64.5" />
+
+    <!-- Right Smaller Water Droplet -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#09090B"
+        android:strokeWidth="4.2"
+        android:strokeLineJoin="round"
+        android:pathData="M71,41 C71,41 59,56 59,64.5 C59,71.2 64.4,76.5 71,76.5 C77.6,76.5 83,71.2 83,64.5 C83,56 71,41 71,41 Z" />
+</vector>
