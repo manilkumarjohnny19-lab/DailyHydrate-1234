@@ -291,18 +291,28 @@
         <button id="slideNavBtn" type="button" class="water-btn w-10 h-10 shrink-0 rounded-xl bg-zinc-900/80 border border-zinc-700/80 text-white flex items-center justify-center hover:border-zinc-500" title="Menu" aria-label="Open slide navigation">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
-        <div class="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center shadow-lg border border-indigo-400/35" style="background:linear-gradient(135deg,#3B2D7D 0%,#161828 60%,#0D1126 100%);box-shadow:0 0 18px rgba(99,102,241,0.35);" title="DailyHydrate 3D UI App Icon">
-          <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="drop3d" x1="20" y1="14" x2="44" y2="50" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#A5F3FC" />
-                <stop offset="55%" stop-color="#38BDF8" />
-                <stop offset="100%" stop-color="#0284C7" />
-              </linearGradient>
-            </defs>
-            <path d="M32 10C32 10 16 29 16 40C16 48.8 23.2 56 32 56C40.8 56 48 48.8 48 40C48 29 32 10 32 10Z" fill="url(#drop3d)" stroke="#E0F2FE" stroke-width="2"/>
-            <path d="M25 38C25 43 28 47 32 48" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
-          </svg>
+        <div class="w-11 h-11 shrink-0 rounded-2xl p-[3px] flex items-center justify-center" style="background:linear-gradient(145deg,#3B2D7D 0%,#1A173B 55%,#0D1126 100%);box-shadow:0 0 22px rgba(99,102,241,0.45), inset 0 1px 1px rgba(255,255,255,0.22);" title="DailyHydrate 3D UI App Icon">
+          <div class="w-full h-full rounded-[13px] flex items-center justify-center border border-indigo-300/25" style="background:linear-gradient(145deg,#252840 0%,#121321 100%);box-shadow:inset 0 2px 5px rgba(0,0,0,0.75), inset 0 -1px 1px rgba(255,255,255,0.1);">
+            <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="glassShell3d" x1="20" y1="12" x2="46" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.45" />
+                  <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#0284C7" stop-opacity="0.28" />
+                </linearGradient>
+                <linearGradient id="cyanWave3d" x1="32" y1="33" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#67E8F9" />
+                  <stop offset="55%" stop-color="#22D3EE" />
+                  <stop offset="100%" stop-color="#0284C7" />
+                </linearGradient>
+              </defs>
+              <path d="M32 10C32 10 15 30 15 40.5C15 49.6 22.6 57 32 57C41.4 57 49 49.6 49 40.5C49 30 32 10 32 10Z" fill="url(#glassShell3d)" stroke="#BAE6FD" stroke-width="1.6"/>
+              <path d="M16.5 39C22 36 28 42 34 39.5C40 37 44 38 47.5 39.5C47.5 48.5 40.6 55.5 32 55.5C23.4 55.5 16.5 48.5 16.5 39Z" fill="url(#cyanWave3d)"/>
+              <circle cx="26" cy="45" r="1.8" fill="#E0F2FE" opacity="0.85"/>
+              <circle cx="37" cy="48" r="1.3" fill="#E0F2FE" opacity="0.75"/>
+              <path d="M27 19C23 25 21 31 21 36" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/>
+            </svg>
+          </div>
         </div>
         <div class="min-w-0">
           <h1 class="text-lg sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight leading-tight">DailyHydrate</h1>
@@ -352,35 +362,35 @@
 
       <!-- Minimized Progress Card with Compact Animated Bottle -->
       <section class="glass-card rounded-2xl p-3.5 sm:p-4 border border-white/80 dark:border-zinc-800 flex flex-row items-center gap-3.5 sm:gap-5">
-        <!-- Compact SVG Water Bottle (Sample #2 Neumorphic Squircle) -->
-        <div class="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-[22px] neu-bottle-tile p-1.5 flex items-center justify-center">
-          <div class="w-full h-full rounded-[17px] neu-bottle-dish flex items-center justify-center relative overflow-hidden">
-            <svg viewBox="0 0 120 190" class="w-14 h-16 sm:w-16 sm:h-20 drop-shadow-sm" aria-label="Daily water progress bottle">
-              <defs>
-                <clipPath id="bottleClip">
-                  <path d="M45,38 L75,38 L75,47 C75,54 91,61 91,78 L91,164 C91,173 84,179 75,179 L45,179 C36,179 29,173 29,164 L29,78 C29,61 45,54 45,47 Z" />
-                </clipPath>
-                <linearGradient id="waterGradLight" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#52525b" />
-                  <stop offset="100%" stop-color="#09090b" />
-                </linearGradient>
-                <linearGradient id="waterGradDark" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#ffffff" />
-                  <stop offset="100%" stop-color="#cbd5e1" />
-                </linearGradient>
-              </defs>
-              <path id="bottleOutline" d="M45,38 L75,38 L75,47 C75,54 91,61 91,78 L91,164 C91,173 84,179 75,179 L45,179 C36,179 29,173 29,164 L29,78 C29,61 45,54 45,47 Z" fill="#18181b" stroke="#27272a" stroke-width="2.5" />
-              <g clip-path="url(#bottleClip)">
-                <rect id="bottleWaterRect" x="15" y="180" width="110" height="180" fill="url(#waterGradDark)" class="transition-all duration-700 ease-out" />
-                <path id="bottleWavePath" class="water-wave transition-all duration-700 ease-out" d="M10,180 Q35,174 60,180 T110,180 T160,180 L160,200 L10,200 Z" fill="#e4e4e7" opacity="0.6" />
-              </g>
-              <rect id="bottleCap" x="42" y="14" width="36" height="17" rx="4" fill="#18181b" />
-              <line x1="38" y1="84" x2="38" y2="148" stroke="#a1a1aa" stroke-width="2.5" stroke-linecap="round" opacity="0.7" />
-            </svg>
-            <div class="absolute bottom-1 left-1/2 -translate-x-1/2 pointer-events-none">
-              <span id="bottlePercentText" class="text-[10px] font-extrabold text-white bg-zinc-950/90 px-1.5 py-0.5 rounded-full shadow border border-white/20">0%</span>
+        <!-- Compact SVG Water Bottle + Percentage Below -->
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] neu-bottle-tile p-1.5 flex items-center justify-center">
+            <div class="w-full h-full rounded-[17px] neu-bottle-dish flex items-center justify-center relative overflow-hidden">
+              <svg viewBox="0 0 120 190" class="w-14 h-16 sm:w-16 sm:h-20 drop-shadow-sm" aria-label="Daily water progress bottle">
+                <defs>
+                  <clipPath id="bottleClip">
+                    <path d="M45,38 L75,38 L75,47 C75,54 91,61 91,78 L91,164 C91,173 84,179 75,179 L45,179 C36,179 29,173 29,164 L29,78 C29,61 45,54 45,47 Z" />
+                  </clipPath>
+                  <linearGradient id="waterGradLight" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="100%" stop-color="#f4f4f5" />
+                  </linearGradient>
+                  <linearGradient id="waterGradDark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="100%" stop-color="#f4f4f5" />
+                  </linearGradient>
+                </defs>
+                <path id="bottleOutline" d="M45,38 L75,38 L75,47 C75,54 91,61 91,78 L91,164 C91,173 84,179 75,179 L45,179 C36,179 29,173 29,164 L29,78 C29,61 45,54 45,47 Z" fill="#18181b" stroke="#27272a" stroke-width="2.5" />
+                <g clip-path="url(#bottleClip)">
+                  <rect id="bottleWaterRect" x="15" y="180" width="110" height="180" fill="url(#waterGradDark)" class="transition-all duration-700 ease-out" />
+                  <path id="bottleWavePath" class="water-wave transition-all duration-700 ease-out" d="M10,180 Q35,174 60,180 T110,180 T160,180 L160,200 L10,200 Z" fill="#ffffff" opacity="0.92" />
+                </g>
+                <rect id="bottleCap" x="42" y="14" width="36" height="17" rx="4" fill="#18181b" />
+                <line x1="38" y1="84" x2="38" y2="148" stroke="#a1a1aa" stroke-width="2.5" stroke-linecap="round" opacity="0.7" />
+              </svg>
             </div>
           </div>
+          <span id="bottlePercentText" class="text-[11px] font-extrabold text-white bg-zinc-900 px-2.5 py-0.5 rounded-full shadow border border-white/20">0%</span>
         </div>
 
         <!-- Compact Stats & Controls -->
